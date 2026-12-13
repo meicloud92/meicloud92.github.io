@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>上海小旅行 Shanghai Trip</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7efe2;--card:#fffaf1;--pink:#f08ca6;--pink2:#fde0e7;--ink:#5a4036;--soft:#9b8274;--line:#e3cfba;--ok:#8cc5a0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#2b2220;--card:#3a2d2a;--pink:#e58aa1;--pink2:#59383f;--ink:#f3e4da;--soft:#bfa797;--line:#5c463f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#2b2220;--card:#3a2d2a;--pink:#e58aa1;--pink2:#59383f;--ink:#f3e4da;--soft:#bfa797;--line:#5c463f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Klee One","Noto Sans TC","PingFang TC","Microsoft JhengHei",cursive,sans-serif;font-size:16px;line-height:1.5}
+#app{max-width:560px;margin:0 auto;padding:10px 14px 96px}
+header{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+header svg{width:64px;height:64px;flex:none}
+header h1{margin:0;font-size:22px;line-height:1.2}
+header small{color:var(--soft)}
+.lang{margin-left:auto;border:2px dashed var(--pink);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font:inherit;cursor:pointer}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px 26px 20px 28px;padding:12px 14px;margin:0 0 12px;box-shadow:3px 3px 0 var(--pink2);position:relative}
+.card.sm{padding:10px 40px 10px 12px;margin:0 0 10px}
+h2{margin:0 0 6px;font-size:18px}h3{margin:0 0 8px}
+label{display:block;font-size:14px;color:var(--soft);margin:6px 0}
+input,select{height:42px;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin-top:3px}
+input:focus,select:focus{outline:none;border-color:var(--pink)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.add,.btn{display:block;width:100%;border:2px solid var(--pink);background:var(--pink2);border-radius:18px 22px 16px 24px;padding:9px;margin:6px 0 12px}
+.btn.main{background:var(--pink);color:#fff}
+.btn.del{border-color:var(--line);background:transparent}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.chip{flex:none;border:2px dashed var(--line);background:var(--card);border-radius:18px;padding:6px 14px;text-align:center}
+.chip small{display:block;color:var(--soft)}
+.chip.on{background:var(--pink);border:2px solid var(--pink);color:#fff}.chip.on small{color:#fff}
+.dh{display:flex;gap:10px;align-items:center}.big{font-size:34px}
+.tl{border-left:3px dotted var(--pink);margin-left:22px;padding-left:0}
+.ti{display:flex;gap:8px;position:relative;padding-left:14px}
+.ti:before{content:"";position:absolute;left:-8px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--pink);border:2px solid var(--bg)}
+.tm{width:52px;flex:none;padding-left:10px;font-weight:600;color:var(--pink);font-size:14px;padding-top:10px}
+.ti .card{flex:1;min-width:0}
+.nm{font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{font-size:13px;border-radius:12px;padding:1px 9px;background:var(--bg);border:1.5px solid var(--line)}
+.tag.walk{background:#e3f3e6;color:#3d6b4a;border-color:#b9dcc3}.tag.bus{background:#e0eefa;color:#35597c;border-color:#b6d3ee}.tag.taxi{background:#fff0c9;color:#7a5b10;border-color:#ecd48c}
+.ib{position:absolute;right:8px;top:8px;border:0;background:transparent;font-size:18px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px dashed var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:110px;border:0;background:transparent;border-radius:16px;padding:4px 0;font-size:11px;line-height:1.25;color:var(--soft)}
+nav button span{display:block;font-size:22px}
+nav button.on{background:var(--pink2);color:var(--ink)}
+.big2{font-size:28px;font-weight:600;color:var(--pink)}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bar i{display:block;height:12px;border-radius:8px}.bar .tr{flex:1;background:var(--bg);border-radius:8px}
+.ex{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1.5px dotted var(--line)}
+.ex:last-child{border:0}.ex .m{flex:1;min-width:0}.ex small{color:var(--soft);display:block}
+.ex .a{text-align:right;white-space:nowrap}
+.ck{display:flex;gap:10px;align-items:center;padding:8px 0}
+.ck input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--pink)}
+.ck.d .t{text-decoration:line-through;color:var(--soft)}.ck .t{flex:1}
+.ov{position:fixed;inset:0;background:rgba(60,40,30,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.md{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+.note{font-size:13px;color:var(--soft)}
+.ul{margin:4px 0 0;padding-left:20px}
+.fl{display:flex;justify-content:space-between;align-items:center;font-size:30px}
+.tk{display:flex;background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;margin:0 0 12px;box-shadow:3px 3px 0 var(--pink2)}
+.tk1{flex:1;min-width:0;padding:12px 14px;font-size:14px}.tk1 .fl{font-weight:600;color:var(--pink);margin:4px 0}
+.tk2{width:104px;flex:none;background:var(--pink2);border-left:2px dashed var(--pink);text-align:center;padding:12px 4px;font-size:13px;line-height:1.5}
+.tk2 b{display:block;font-size:20px}.tk2 span{display:block;color:var(--soft)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const ls=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem('sh_'+k);return x?JSON.parse(x):null}localStorage.setItem('sh_'+k,JSON.stringify(v))}catch(e){return null}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T={zh:{title:'上海小旅行',sub:'2027/1/1 – 1/4 ・ 4天3夜',tabs:['航班','住宿','行程','花費','行前'],out:'去程',back:'回程',al:'航空公司',no:'航班編號',from:'出發',to:'抵達',date:'日期',dep:'起飛時間',arr:'抵達時間',note:'備註（航廈、行李…）',fln:'把航班資訊填進來，會自動儲存並同步給旅伴。',stay:'住宿',staypl:'填入飯店名稱',add:'新增行程',edit:'編輯',save:'儲存',cancel:'取消',del:'刪除',sure:'再按一次確認刪除',time:'時間',tr:'交通方式',none:'不標示',walk:'步行',bus:'公車',taxi:'計程車',nz:'景點（中文）',ne:'景點（English）',dur:'預計停留（例：2h）',catl:'分類',cat:{food:'餐飲',transport:'交通',shop:'購物',stay:'住宿',other:'其他'},item:'項目',amt:'金額',cur:'幣別',payer:'誰付的',addx:'記一筆',total:'總花費（約台幣）',bycat:'分類統計',bypay:'誰付了多少',rate:'匯率：1 外幣 ＝ ? 台幣',ratenote:'預設為概略值，出發前請自行更新。',noex:'還沒有花費紀錄',addck:'新增清單項目',ckpl:'例如：充電線',share:'旅伴共用',sharetxt:'用頁面上方的分享按鈕邀請旅伴。旅伴需有編輯權限，行程、花費、清單都會同步。',on:'已連線，資料與旅伴同步',off:'目前只存在這台裝置',day:'第'},
+en:{title:'Shanghai Trip',sub:'Jan 1 – 4 ・ 4 days 3 nights',tabs:['Flights','Hotel','Itinerary','Spend','Prep'],out:'Outbound',back:'Return',al:'Airline',no:'Flight no.',from:'From',to:'To',date:'Date',dep:'Departs',arr:'Arrives',note:'Notes (terminal, baggage…)',fln:'Fill in your flights — saved automatically and shared with your companions.',stay:'Hotel',staypl:'Hotel name',add:'Add stop',edit:'Edit',save:'Save',cancel:'Cancel',del:'Delete',sure:'Tap again to delete',time:'Time',tr:'Transport',none:'None',walk:'Walk',bus:'Bus',taxi:'Taxi',nz:'Place (中文)',ne:'Place (English)',dur:'Stay (e.g. 2h)',catl:'Category',cat:{food:'Food',transport:'Transport',shop:'Shopping',stay:'Lodging',other:'Other'},item:'Item',amt:'Amount',cur:'Currency',payer:'Paid by',addx:'Add expense',total:'Total (approx. TWD)',bycat:'By category',bypay:'By payer',rate:'Rate: 1 foreign = ? TWD',ratenote:'Rough defaults — please update before you go.',noex:'No expenses yet',addck:'Add item',ckpl:'e.g. Charging cable',share:'Share with companions',sharetxt:'Use the Share button at the top of the page to invite them. They need edit access; plans, expenses and checklist stay in sync.',on:'Connected — synced with companions',off:'Saved on this device only',day:'Day '}};
+const ICON=['🌃','🏮','🛶','🌳'],TRI={walk:'🚶',bus:'🚌',taxi:'🚕'},CI={food:'🍜',transport:'🚌',shop:'🛍️',stay:'🏨',other:'✨'},COL=['#f4a6b8','#f7c59f','#a8d5ba','#9ec5e8','#d4b8e8'];
+const mk=a=>({t:a[0],tr:a[1],z:a[2],e:a[3],d:a[4]});
+const DEF={rate:{CNY:4.5,USD:32},hotel:{name:'上海人民廣場南京路步行街亞朵酒店',en:'Atour Hotel Shanghai People’s Square Nanjing Road Pedestrian Street',order:'',dates:'2027/1/1 – 2027/1/4（3晚 3 nights）',cin:'',cout:'',addr:'黃浦區寧波路586號 No. 586 Ningbo Rd, Huangpu District, Shanghai',phone:'',room:'',note:'距人民廣場地鐵站步行約 7 分鐘 About 7 min walk to People’s Square metro'},fl:{out:{al:'EVA Air 長榮航空',from:'KHH',to:'PVG',date:'2027/1/1',dep:'16:50',arr:'19:05',note:'Direct 直飛・2h15m・Economy 經濟艙'},back:{al:'EVA Air 長榮航空',from:'PVG',to:'KHH',date:'2027/1/4',dep:'20:05',arr:'22:20',note:'Direct 直飛・2h15m・Economy 經濟艙'}},
+plan:[
+{date:'1/1',ti:['抵達上海・南京路','Arrive · Nanjing Road'],stay:'',it:[['19:05','','抵達上海浦東','Arrive at Shanghai Pudong',''],['','','飯店 Check-in','Hotel check-in',''],['','walk','南京路步行街','Nanjing Road Pedestrian Street',''],['','walk','有體力再去外灘看夜景','The Bund night view (if energy allows)','']].map(mk)},
+{date:'1/2',ti:['老城區＋田子坊＋陸家嘴＋外灘','Old Town · Tianzifang · Lujiazui · Bund'],stay:'',it:[['09:00','walk','豫園、城隍廟','Yu Garden & City God Temple',''],['11:30','walk','老城區午餐','Old Town lunch',''],['13:00','walk','田子坊','Tianzifang',''],['15:30','taxi','前往陸家嘴','Head to Lujiazui',''],['16:00','walk','陸家嘴逛街、欣賞天際線','Lujiazui stroll & skyline',''],['18:30','walk','外灘夜景','The Bund night view','']].map(mk)},
+{date:'1/3',ti:['朱家角水鄉古鎮','Zhujiajiao Water Town'],stay:'',it:[['08:30','bus','出發朱家角','Depart for Zhujiajiao',''],['09:30','','朱家角古鎮（至 14:00）','Zhujiajiao ancient town (until 14:00)','4.5h'],['下午','bus','返回上海市區','Return to downtown Shanghai',''],['晚上','','新天地吃飯、散步','Xintiandi dinner & stroll','']].map(mk)},
+{date:'1/4',ti:['梧桐區 Citywalk＋採買','Plane-tree Citywalk & Shopping'],stay:'',it:[['','walk','武康大樓','Wukang Mansion',''],['','walk','武康路、安福路','Wukang Rd & Anfu Rd',''],['','','回飯店拿行李，搭 20:05 班機返高雄','Collect luggage, 20:05 flight back to Kaohsiung','']].map(mk)}],
+chk:[['護照（效期 6 個月以上）','Passport (6+ months validity)'],['台胞證／電子台胞證','Mainland Travel Permit for Taiwan Residents'],['機票與飯店訂單','Flight & hotel bookings'],['支付寶／微信支付綁定','Alipay / WeChat Pay set up'],['網路：eSIM 或漫遊','Data: eSIM or roaming'],['人民幣現金與信用卡','Some RMB cash & credit card'],['保暖衣物（1 月偏冷）','Warm clothes (cold in January)'],['行動電源、充電線','Power bank & cables'],['常備藥品','Personal medicine'],['好走的鞋（會走很多路）','Comfy walking shoes']].map((a,i)=>({id:'c'+i,z:a[0],e:a[1],done:false}))};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function fix(s){s.plan.forEach(d=>d.it.forEach(x=>{x.t='';const c=v=>String(v||'').replace(/（至 14:00）| \(until 14:00\)/,'').replace('搭 20:05 班機','搭班機').replace('20:05 ','');x.z=c(x.z);x.e=c(x.e)}));return s}
+let FE=null,XE=null,S=fix(Object.assign(clone(DEF),ls('state')||{})),exp=ls('exp')||[],lang=ls('lang')||'zh',tab=0,day=0,M=null,armed='',db=null,pending=false,F={d:'1/1',c:'food',cur:'CNY',p:''};
+const t=k=>{const a=T.zh[k],b=T.en[k];if(typeof a=='object'&&!Array.isArray(a)){const o={};for(const q in a)o[q]=a[q]+' '+b[q];return o}return Array.isArray(a)?a:a+' '+b},L=a=>a[0]+' · '+a[1],nm=x=>(x.z&&x.e&&x.z!==x.e)?x.z+' · '+x.e:(x.z||x.e);
+const $=s=>document.querySelector(s);
+function save(){ls('state',S);if(db)db.doc('trip/state').set(clone(S)).catch(()=>{})}
+function putExp(o){exp=exp.filter(x=>x.id!==o.id).concat(o);ls('exp',exp);if(db)db.doc('exp/'+o.id).set(o).catch(()=>{})}
+function delExp(id){exp=exp.filter(x=>x.id!==id);ls('exp',exp);if(db)db.doc('exp/'+id).delete().catch(()=>{})}
+const toTWD=(a,c)=>c==='TWD'?a:a*(+S.rate[c]||0);
+const money=n=>Math.round(n).toLocaleString();
+const doodle='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fde0e7" stroke="#f08ca6" stroke-width="2" stroke-dasharray="4 3"/><path d="M32 10v38" stroke="#8a6a5a" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="22" r="6" fill="#f08ca6" stroke="#8a6a5a" stroke-width="2"/><circle cx="32" cy="36" r="4" fill="#f7c59f" stroke="#8a6a5a" stroke-width="2"/><path d="M22 50h20" stroke="#8a6a5a" stroke-width="3" stroke-linecap="round"/><path d="M8 20q4-6 9 0q5-5 8 1" fill="none" stroke="#b9a090" stroke-width="2" stroke-linecap="round"/></svg>';
+function flightForm(k){const f=S.fl[k]||{};const i=(key,lbl,ph,ty)=>`<label>${lbl}<input ${ty?'type='+ty:''} data-fl="${k}.${key}" value="${esc(f[key])}" placeholder="${ph||''}"></label>`;
+return `<div class=card><h2>${k=='out'?'🛫 '+t('out'):'🛬 '+t('back')}</h2><div class=fl><span>${esc(f.from||(k=='out'?'KHH':'PVG'))}</span><span>✈️</span><span>${esc(f.to||(k=='out'?'PVG':'KHH'))}</span></div>
+<div class=row>${i('al',t('al'))}${i('no',t('no'),'XX 000')}</div><div class=row>${i('from',t('from'),k=='out'?'KHH':'PVG')}${i('to',t('to'),k=='out'?'PVG':'KHH')}</div>
+${i('date',t('date'),k=='out'?'2027/1/1':'2027/1/4')}<div class=row>${i('dep',t('dep'),'00:00')}${i('arr',t('arr'),'00:00')}</div>${i('note',t('note'))}<button class="btn main" data-a=fdone>✔ ${t('save')}</button></div>`}
+const AP={KHH:'高雄 Kaohsiung',PVG:'上海浦東 Shanghai Pudong',SHA:'上海虹橋 Shanghai Hongqiao',TPE:'桃園 Taoyuan',TSA:'松山 Songshan'};
+function wd(s){const m=/(\d+)\/(\d+)\/(\d+)/.exec(s||'');if(!m)return'';const d=new Date(+m[1],m[2]-1,+m[3]).getDay();return '（'+'日一二三四五六'[d]+'） '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]}
+function durS(a,b){const p=s=>{const m=/(\d+):(\d+)/.exec(s||'');return m?+m[1]*60+ +m[2]:null},x=p(a),y=p(b);if(x==null||y==null)return'';let d=y-x;if(d<0)d+=1440;return Math.floor(d/60)+'小時'+d%60+'分<br>'+Math.floor(d/60)+'h '+d%60+'m'}
+function flightV(){return `<p class=note>${t('fln')}</p>`+['out','back'].map(k=>{const f=S.fl[k]||{},fr=f.from||(k=='out'?'KHH':'PVG'),to=f.to||(k=='out'?'PVG':'KHH'),ap=c=>AP[c]?' '+AP[c]:'';
+return `<div class=tk><div class=tk1><b>${k=='out'?'去程 Outbound':'回程 Return'}</b> ${esc(f.date)}${wd(f.date)}<div class=fl><span>${esc(fr)}</span><span>✈️</span><span>${esc(to)}</span></div><div>${t('al')} ${esc(f.al)} ${esc(f.no)}</div><div>${esc(fr+ap(fr))} → ${esc(to+ap(to))}</div><div>${esc(f.note)}</div><button class=btn style="width:auto;display:inline-block;padding:6px 14px;margin:8px 0 0" data-a=fedit data-k=${k}>✏️ ${t('edit')}</button></div><div class=tk2>起飛 Dep<b>${esc(f.dep||'--:--')}</b>抵達 Arr<b>${esc(f.arr||'--:--')}</b><span>${durS(f.dep,f.arr)}</span></div></div>${FE==k?flightForm(k):''}`}).join('')+`<p class=note>航班時間為當地時間 Flight times are local.</p>`}
+function planV(){const d=S.plan[day];
+let h='<div class=days>'+S.plan.map((p,i)=>`<button class="chip ${i==day?'on':''}" data-a=day data-i=${i}><b>Day ${i+1}</b><small>2027/${esc(p.date)}</small></button>`).join('')+'</div>';
+h+=`<div class=card><div class=dh><span class=big>${ICON[day]}</span><h2>${esc(L(d.ti))}</h2></div></div><div class=tl>`;
+h+=d.it.map((x,i)=>`<div class=ti><div class="card sm"><div class=nm>${esc(nm(x))}</div><div class=tags>${x.tr?`<span class="tag ${x.tr}">${TRI[x.tr]} ${t(x.tr)}</span>`:''}${x.d?`<span class=tag>⏱ ${esc(x.d)}</span>`:''}</div><button class=ib data-a=edit data-i=${i} aria-label="${t('edit')}">✏️</button></div></div>`).join('')+'</div>';
+return h+`<button class=add data-a=add>＋ ${t('add')}</button>`}
+function modalV(){if(!M)return'';const x=M.i<0?{t:'',tr:'',z:'',e:'',d:''}:S.plan[day].it[M.i];
+return `<div class=ov><div class=md><h3>${M.i<0?t('add'):t('edit')}</h3><div class=row><label>${t('tr')}<select id=f_tr>${['','walk','bus','taxi'].map(v=>`<option value="${v}" ${x.tr==v?'selected':''}>${v?TRI[v]+' '+t(v):t('none')}</option>`).join('')}</select></label></div>
+<label>${t('nz')}<input id=f_z value="${esc(x.z)}"></label><label>${t('ne')}<input id=f_e value="${esc(x.e)}"></label><label>${t('dur')}<input id=f_d value="${esc(x.d)}"></label>
+<button class="btn main" data-a=msave>${t('save')}</button><button class=btn data-a=mcancel>${t('cancel')}</button>${M.i>=0?`<button class="btn del" data-a=mdel>${armed=='m'?'⚠️ '+t('sure'):'🗑 '+t('del')}</button>`:''}</div></div>`}
+function spendV(){const ed=exp.find(x=>x.id===XE)||{},dts=S.plan.map(p=>p.date),sorted=[...exp].sort((a,b)=>dts.indexOf(a.d)-dts.indexOf(b.d)||(a.ts||0)-(b.ts||0));
+const tot=exp.reduce((s,x)=>s+toTWD(x.a,x.cur),0),bc={},bp={};exp.forEach(x=>{const v=toTWD(x.a,x.cur);bc[x.c]=(bc[x.c]||0)+v;const p=x.p||'—';bp[p]=(bp[p]||0)+v});
+const bars=(o,lab)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>`<div class=bar><span style="width:84px">${lab(k)}</span><span class=tr><i style="width:${tot?Math.max(4,v/tot*100):0}%;background:${COL[i%5]}"></i></span><span>${money(v)}</span></div>`).join('');
+const sel=(id,opts,cur)=>`<select id=${id}>${opts.map(o=>`<option value="${o[0]}" ${o[0]==cur?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+const payers=[...new Set(exp.map(x=>x.p).filter(Boolean))];
+return `<div class=card><div class=note>${t('total')}</div><div class=big2>NT$ ${money(tot)}</div>${exp.length?`<h3 style="margin-top:10px">${t('bycat')}</h3>${bars(bc,k=>CI[k]+' '+t('cat')[k])}`:`<p class=note>🐰 ${t('noex')}</p>`}</div>
+<div class=card><h2>💸 ${t('addx')}</h2><div class=row><label>${t('date')}${sel('x_d',dts.map(d=>[d,d]),ed.d||F.d)}</label><label>${t('catl')}${sel('x_c',Object.keys(CI).map(k=>[k,CI[k]+' '+t('cat')[k]]),ed.c||F.c)}</label></div>
+<label>${t('item')}<input id=x_n value="${esc(ed.n)}"></label><div class=row><label>${t('amt')}<input id=x_a type=number inputmode=decimal step=any value="${esc(ed.a)}"></label><label>${t('cur')}${sel('x_cur',['CNY','TWD'].map(c=>[c,c]),ed.cur||F.cur)}</label></div>
+<button class="btn main" data-a=addx>${XE?'💾 '+t('save'):'＋ '+t('addx')}</button>${XE?'<button class=btn data-a=xcancel>'+t('cancel')+'</button>':''}</div>
+<div class=card><h2>💱 ${t('rate')}</h2><div class=row><label>人民幣 CNY → 台幣 TWD<input data-rate=CNY type=number inputmode=decimal step=any value="${esc(S.rate.CNY)}"></label></div><p class=note>${t('ratenote')}</p></div>`+
+(sorted.length?`<div class=card>${sorted.map(x=>`<div class=ex><span style="font-size:24px">${CI[x.c]||'✨'}</span><div class=m><div>${esc(x.n||t('cat')[x.c])}</div><small>2027/${esc(x.d)}</small></div><div class=a>${esc(x.a)} ${esc(x.cur)}<small>≈ NT$ ${money(toTWD(x.a,x.cur))}</small></div><button class=ib style="position:static" data-a=editx data-id="${esc(x.id)}">✏️</button><button class=ib style="position:static" data-a=delx data-id="${esc(x.id)}">${armed=='x'+x.id?'⚠️':'🗑'}</button></div>`).join('')}</div>`:'')}
+function hotelV(){const h=S.hotel||{};const r=[['name','飯店名稱 Hotel name'],['en','英文名稱 English name'],['order','訂單編號 Booking no.'],['dates','入住期間 Stay'],['cin','入住時間 Check-in time'],['cout','退房時間 Check-out time'],['addr','地址 Address'],['phone','電話 Phone'],['room','房型 Room type'],['note','備註 Notes']];
+return `<div class=card><div class=dh><span class=big>🏨</span><div><h2>${esc(h.name)}</h2><div class=note>${esc(h.en)}</div></div></div><p>🌙 3 晚 nights ・ 2027/1/1 → 1/4</p></div><div class=card>${r.map(a=>`<label>${a[1]}<input data-ht="${a[0]}" value="${esc(h[a[0]])}"></label>`).join('')}</div>`}
+function chkV(){const done=S.chk.filter(c=>c.done).length;
+return `<div class=card><h2>🎒 ${done}/${S.chk.length}</h2>${S.chk.map(c=>`<div class="ck ${c.done?'d':''}"><input type=checkbox data-ck="${esc(c.id)}" ${c.done?'checked':''}><span class=t>${esc(nm(c))}</span><button class=ib style="position:static" data-a=delck data-id="${esc(c.id)}">✕</button></div>`).join('')}</div>
+<div class=card><div class=row><input id=ck_n placeholder="${t('ckpl')}"><button class=btn style="flex:none;width:auto;margin:3px 0 0;padding:8px 14px" data-a=addck>＋</button></div></div>`}
+function infoV(){return S.plan.map((d,i)=>`<div class=card><div class=dh><span class=big>${ICON[i]}</span><h2>Day ${i+1}・2027/${esc(d.date)}｜${esc(L(d.ti))}</h2></div>${d.stay?`<p class=note>🏨 ${esc(d.stay)}</p>`:''}<ul class=ul>${d.it.map(x=>`<li>${x.t?`<b>${esc(x.t)}</b> `:''}${esc(nm(x))}${x.tr?' '+TRI[x.tr]:''}</li>`).join('')}</ul></div>`).join('')+`<div class=card><h2>💌 ${t('share')}</h2><p>${t('sharetxt')}</p><p class=note>${db?'☁️ '+t('on'):'💾 '+t('off')}</p></div>`}
+function render(){pending=false;const v=[flightV,hotelV,planV,spendV,chkV][tab]();
+$('#app').innerHTML=`<header>${doodle}<div><h1>${t('title')}</h1><small>${t('sub')}</small></div></header>${v}${modalV()}<nav>${['✈️','🏨','🗺️','💰','✅'].map((e,i)=>`<button class="${i==tab?'on':''}" data-a=tab data-i=${i}><span>${e}</span>${T.zh.tabs[i]}<br>${T.en.tabs[i]}</button>`).join('')}</nav>`;
+document.documentElement.lang=lang=='zh'?'zh-Hant':'en'}
+function soft(){const a=document.activeElement;if(a&&/INPUT|SELECT/.test(a.tagName)&&$('#app').contains(a)){pending=true}else render()}
+document.addEventListener('focusout',()=>{if(pending)setTimeout(()=>{const a=document.activeElement;if(!(a&&/INPUT|SELECT/.test(a.tagName)))render()},250)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i;
+if(a=='lang'){lang=lang=='zh'?'en':'zh';ls('lang',lang)}
+else if(a=='tab'){tab=i;M=null}else if(a=='day')day=i;
+else if(a=='add')M={i:-1};else if(a=='edit')M={i};else if(a=='mcancel'){M=null;armed=''}
+else if(a=='msave'){const x={t:'',tr:$('#f_tr').value,z:$('#f_z').value.trim(),e:$('#f_e').value.trim(),d:$('#f_d').value.trim()};if(!x.z&&!x.e)return;M.i<0?S.plan[day].it.push(x):S.plan[day].it[M.i]=x;M=null;save()}
+else if(a=='mdel'){if(armed!='m'){armed='m'}else{S.plan[day].it.splice(M.i,1);M=null;armed='';save()}}
+else if(a=='addx'){const am=parseFloat($('#x_a').value);if(!(am>0))return;F={d:$('#x_d').value,c:$('#x_c').value,cur:$('#x_cur').value};putExp({id:XE||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:F.d,c:F.c,n:$('#x_n').value.trim(),a:am,cur:F.cur,ts:(exp.find(x=>x.id===XE)||{}).ts||Date.now()});XE=null}
+else if(a=='fedit')FE=b.dataset.k;else if(a=='fdone')FE=null;
+else if(a=='editx')XE=b.dataset.id;else if(a=='xcancel')XE=null;
+else if(a=='delx'){const k='x'+b.dataset.id;if(armed!=k)armed=k;else{delExp(b.dataset.id);armed=''}}
+else if(a=='addck'){const v=$('#ck_n').value.trim();if(!v)return;S.chk.push({id:'c'+Date.now().toString(36),z:v,e:v,done:false});save()}
+else if(a=='delck'){S.chk=S.chk.filter(c=>c.id!==b.dataset.id);save()}
+render();if(a=='editx')$('#x_n').scrollIntoView({block:'center'})});
+document.addEventListener('change',e=>{const el=e.target;
+if(el.dataset.fl){const[k,f]=el.dataset.fl.split('.');S.fl[k]=S.fl[k]||{};S.fl[k][f]=el.value.trim();save();render()}
+else if('stay' in el.dataset){S.plan[day].stay=el.value.trim();save()}
+else if(el.dataset.ht){S.hotel[el.dataset.ht]=el.value.trim();save()}
+else if(el.dataset.rate){S.rate[el.dataset.rate]=parseFloat(el.value)||0;save();render()}
+else if(el.dataset.ck){const c=S.chk.find(c=>c.id===el.dataset.ck);if(c){c.done=el.checked;save();render()}}});
+// ===== Sharing setup (optional) =====
+// Leave projectId empty = data is saved on this device only.
+// Fill in your Firebase web-app config to sync with travel companions (see README.md).
+const FB_CONFIG={apiKey:'',authDomain:'',projectId:'',appId:''};
+const TRIP_ID='shanghai-2027-change-me'; // make this long and random; it acts as the shared secret
+function getDb(){try{if(!FB_CONFIG.projectId||!window.firebase)return null;firebase.initializeApp(FB_CONFIG);const f=firebase.firestore(),p=x=>'trips/'+TRIP_ID+'/'+x;return{doc:x=>f.doc(p(x)),collection:x=>f.collection(p(x))}}catch(e){return null}}
+(async()=>{render();db=getDb();
+if(!db){render();return}
+db.doc('trip/state').onSnapshot(s=>{if(s.exists){S=fix(Object.assign(clone(DEF),s.data()));ls('state',S)}soft()},()=>{});
+db.collection('exp').onSnapshot(q=>{if(q.metadata.fromCache&&q.empty)return;exp=q.docs.map(d=>Object.assign({id:d.id},d.data()));ls('exp',exp);soft()},()=>{});
+})();
+</script>
+</body>
+</html>
